@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cozy Corner Cafe</title>
+<meta name="claude:search" content="A scroll-driven 3D website for a neighbourhood cafe: a 3D model of the lit storefront at night, a walk inside to softly blurred photos of the ground and first floors, a spinning turntable of food models that doubles as the full menu with prices, and an illustrated aerial view of the street it sits on.">
+<meta name="description" content="Cozy Corner Cafe, Pillar 81, Peerzadiguda, Hyderabad. Pasta, pizza, thickshakes and coffee. Full menu, hours and directions.">
+<meta property="og:title" content="Cozy Corner Cafe, Peerzadiguda">
+<meta property="og:description" content="Pasta, pizza, thickshakes and coffee by Pillar 81, Peerzadiguda, Hyderabad.">
+<meta property="og:image" content="img/storefront.webp">
+<meta name="theme-color" content="#1d120e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d120e'/%3E%3Cpath d='M16 24h26v10a13 13 0 0 1-26 0z' fill='none' stroke='%23f7eadb' stroke-width='4'/%3E%3Cpath d='M42 27h4a5 5 0 0 1 0 10h-4' fill='none' stroke='%23f7eadb' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/ground-blur.webp">
+<style>
+/* VOICE: warm, real, late-night hangout; few words, big pictures
+   IDEA: walk up to the lit storefront, step through the door, go upstairs, then fly over the street
+   PICTURE: a 3D model of the real facade at night, then the real interior photos, softly blurred, with sharp photo cards
+   COLOUR and TYPE: cocoa night, latte ink, the lantern amber of the interior, one mint accent; Baloo 2 + Nunito Sans
+   LAYOUT: fixed 3D canvas and photo layers behind snap-scrolling slides; one glass panel per slide, bottom-stacked on phones */
+:root{color-scheme:dark;--bg:#1d120e;--ink:#f7eadb;--mute:#d6c0aa;--mint:#5fe0c0;--car:#f0a45c;--glass:rgba(29,17,12,.72);--line:rgba(247,234,219,.16)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2{font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(50px,9vw,116px);letter-spacing:-.02em;text-shadow:0 6px 40px rgba(0,0,0,.6)}
+h2{font-size:clamp(32px,4.2vw,52px)}
+#bgs{position:fixed;inset:0;z-index:0;overflow:hidden;background:radial-gradient(ellipse at 65% 35%,#3b2318,#1d120e 70%)}
+#bgs div{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;will-change:opacity}
+#bgs div::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,11,8,.55),rgba(20,11,8,.18) 60%,rgba(20,11,8,.3))}
+#bgs .night{background:radial-gradient(ellipse at 65% 35%,#3b2318,#1d120e 70%)}
+#bgs .night::after{display:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;will-change:opacity}
+.nav{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:6px;padding:14px max(4vw,16px);background:linear-gradient(rgba(20,11,8,.8),rgba(20,11,8,0))}
+.logo{font:800 22px "Baloo 2",sans-serif;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:9px}
+.logo svg{width:28px;height:28px}
+.nav a.l{text-decoration:none;font-weight:700;padding:10px 14px;border-radius:99px;min-height:44px;display:inline-flex;align-items:center}
+.nav a.l.on{background:rgba(247,234,219,.14)}
+.nav a.call{background:var(--mint);color:#10221d}
+.sec{min-height:100vh;min-height:100svh;position:relative;z-index:2;display:flex;padding:96px max(5vw,16px) 40px;scroll-snap-align:start;pointer-events:none}
+.sec>*{pointer-events:auto}
+#home{align-items:flex-end}
+.hero p{font-size:clamp(17px,1.8vw,21px);max-width:30ch;margin:14px 0 20px;text-shadow:0 2px 16px #000}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);padding:6px 12px;border-radius:99px;font-weight:700;font-size:14px;white-space:nowrap}
+.chip b{color:var(--mint)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:99px;font-weight:700;text-decoration:none;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-size:16px;cursor:pointer}
+.btn.p{background:var(--ink);color:#21140f}
+.btn:focus-visible,.tab:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+.panel{background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,2.4vw,28px);max-width:440px;width:100%}
+.panel p{color:var(--mute);margin:10px 0 0}
+.kicker{font-weight:700;color:var(--car);margin:0 0 6px}
+.room{align-items:center;gap:clamp(20px,4vw,56px)}
+.room .panel{flex:0 1 420px}
+.photos{flex:1 1 0;display:flex;justify-content:center;align-items:center;gap:20px;perspective:1200px}
+.card{margin:0;border-radius:20px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08);transform:rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg)) translateZ(0);transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .9s;opacity:0;max-width:min(380px,100%)}
+.card img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}
+.sec.in .card{opacity:1}
+.sec:not(.in) .card{transform:rotateY(-28deg) translateZ(-120px) translateY(40px)}
+.photos.two .card{max-width:min(320px,48%)}
+.photos.two .card:nth-child(2){margin-top:90px}
+.fav{list-style:none;padding:0;margin:16px 0 0;display:grid}
+.fav li,.row{display:flex;gap:12px;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--line)}
+.pr{font-weight:700;color:var(--car);white-space:nowrap;font-variant-numeric:tabular-nums}
+.src{font-size:13px;color:var(--mute);margin-top:12px}
+#menu{justify-content:flex-end;align-items:stretch}
+#menu .panel{display:flex;flex-direction:column;max-width:460px;height:calc(100vh - 136px);height:calc(100svh - 136px)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0 8px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 14px "Nunito Sans",sans-serif;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--mint);color:#10221d;border-color:var(--mint)}
+.search{width:100%;margin-top:12px;min-height:44px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font:16px "Nunito Sans",sans-serif;padding:0 14px}
+.search::placeholder{color:#b9a38f}
+.list{overflow-y:auto;flex:1;margin-top:4px;padding-right:4px;overscroll-behavior:contain}
+.list h3{font:700 13px "Nunito Sans",sans-serif;color:var(--mint);margin:18px 0 2px}
+.empty{color:var(--mute);padding:20px 0}
+#visit{align-items:center;gap:clamp(20px,4vw,56px)}
+#visit .panel{flex:0 1 420px}
+.sat{flex:1 1 0;align-self:stretch;display:flex;align-items:center;perspective:1600px;min-height:320px}
+.sat-in{position:relative;width:100%;height:min(74vh,720px);border-radius:24px;overflow:hidden;background:#2a1912;box-shadow:0 40px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.1);transform:rotateY(-9deg) rotateX(7deg);transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity 1s;opacity:0}
+#visit.in .sat-in{opacity:1}
+#visit:not(.in) .sat-in{transform:rotateY(-30deg) rotateX(20deg) translateZ(-160px)}
+.sat-in:hover{transform:rotateY(0) rotateX(0)}
+.sat iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.sat-fb{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--mute);margin:0;padding:20px}
+.sat-pin{position:absolute;left:50%;top:50%;transform:translate(-50%,calc(-100% - 34px));background:var(--mint);color:#10221d;font:800 15px "Baloo 2",sans-serif;padding:4px 12px;border-radius:99px;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.4);white-space:nowrap}
+.addr{font-size:17px;margin:14px 0 0}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:16px 0 18px}
+dt{color:var(--mute)}dd{margin:0;font-weight:600}
+footer{position:relative;z-index:2;padding:28px max(5vw,16px) 40px;background:#140c09;color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+#labels{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0;transition:opacity .4s}
+#labels.on{opacity:1}
+.lb{position:absolute;left:0;top:0;font:700 13px "Nunito Sans",sans-serif;background:rgba(20,12,9,.82);border:1px solid var(--line);padding:4px 10px;border-radius:99px;white-space:nowrap}
+.lb.big{background:var(--mint);color:#10221d;font:800 15px "Baloo 2",sans-serif;border:0}
+.lb.road{background:transparent;border:0;text-shadow:0 1px 6px #000}
+#load{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:var(--bg);transition:opacity .6s}
+#load.done{opacity:0;pointer-events:none}
+#load span{font:800 26px "Baloo 2",sans-serif}
+.dots{position:fixed;right:max(2vw,10px);top:50%;transform:translateY(-50%);z-index:5;display:grid;gap:4px}
+.dots a{width:28px;height:28px;display:grid;place-items:center}
+.dots a::before{content:"";width:10px;height:10px;border-radius:50%;background:rgba(247,234,219,.35)}
+.dots a.on::before{background:var(--mint);box-shadow:0 0 10px var(--mint)}
+@media(max-width:800px){
+ .room{flex-direction:column-reverse;justify-content:flex-end;align-items:stretch}
+ .photos{flex:none}
+ .card{max-width:min(250px,62%)}
+ .photos.two .card{max-width:min(200px,46%)}
+ .photos.two .card:nth-child(2){margin-top:50px}
+}
+@media(max-width:700px){
+ .nav a.l:not(.call){display:none}
+ .dots{display:none}
+ #visit{flex-direction:column-reverse;justify-content:flex-end;align-items:stretch}
+ #visit .panel{flex:none}
+ .sat{flex:none;min-height:0}
+ .sat-in{height:42vh;height:42svh;transform:none}
+ #menu{align-items:flex-end}
+ #menu .panel{height:62vh;height:62svh}
+ .panel{max-width:none}
+ #home{background:linear-gradient(transparent 40%,rgba(20,11,8,.88))}
+ .room .panel{flex:none}
+}
+@media(max-height:620px) and (max-width:800px){.photos{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}}
+</style>
+</head>
+<body>
+<div id="load"><span>Opening the door…</span></div>
+<div id="bgs" aria-hidden="true">
+ <div class="night"></div>
+ <div style="background-image:url(img/ground-blur.webp)"></div>
+ <div style="background-image:url(img/upstairs-window-blur.webp)"></div>
+ <div style="background-image:url(img/upstairs-stairs-blur.webp)"></div>
+ <div class="night"></div>
+</div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="labels"></div>
+<nav class="nav">
+ <a class="logo" href="#home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#2a1912"/><path d="M16 24h26v10a13 13 0 0 1-26 0z" fill="none" stroke="#f7eadb" stroke-width="4"/><path d="M42 27h4a5 5 0 0 1 0 10h-4" fill="none" stroke="#f7eadb" stroke-width="4"/></svg>Cozy Corner</a>
+ <a class="l" href="#ground">Inside</a>
+ <a class="l" href="#menu">Menu</a>
+ <a class="l" href="#visit">Visit</a>
+ <a class="l call" href="tel:+919110797432">Call</a>
+</nav>
+<div class="dots"><a href="#home" aria-label="Storefront"></a><a href="#ground" aria-label="Ground floor"></a><a href="#upstairs" aria-label="First floor"></a><a href="#menu" aria-label="Menu"></a><a href="#visit" aria-label="Visit"></a></div>
+
+<main>
+<section class="sec" id="home">
+ <div class="hero">
+  <h1>Cozy Corner<br>Café</h1>
+  <p>Pasta, pizza, thickshakes and late coffee by Pillar 81, Peerzadiguda.</p>
+  <div class="chips"><span class="chip"><b>★ 4.6</b> · 539 Google reviews</span><span class="chip">₹200–1,200 per person</span></div>
+  <div class="btns"><a class="btn p" href="#menu">See the menu</a><a class="btn" href="#ground">Step inside</a></div>
+ </div>
+</section>
+
+<section class="sec room" id="ground">
+ <div class="panel">
+  <p class="kicker">Ground floor</p>
+  <h2>Lantern light, patterned tiles, a cake counter</h2>
+  <ul class="fav">
+   <li><span>Cozy Special Chicken Keema Puff Pizza</span><span class="pr">₹399</span></li>
+   <li><span>Cozy Special Chicken Bombs</span><span class="pr">₹299</span></li>
+   <li><span>Mushroom Lasagna</span><span class="pr">₹339</span></li>
+   <li><span>Lotus Biscoff Shake</span><span class="pr">₹289</span></li>
+  </ul>
+  <p class="src">Guests rave about the pasta, pizza and shakes (Google reviews).</p>
+ </div>
+ <div class="photos"><figure class="card" style="--ry:-8deg;--rx:3deg"><img src="img/ground.webp" alt="Ground floor: round wooden tables, grey chairs and wooden lantern lights, with the cake counter behind" width="765" height="1020" loading="lazy" decoding="async"></figure></div>
+</section>
+
+<section class="sec room" id="upstairs">
+ <div class="panel">
+  <p class="kicker">First floor</p>
+  <h2>More tables by the big arched window</h2>
+  <p>Up the wooden stairs: lantern-lit tables looking out over Warangal Highway.</p>
+  <div class="btns" style="margin-top:18px"><a class="btn p" href="#menu">Order something</a></div>
+ </div>
+ <div class="photos two">
+  <figure class="card" style="--ry:-10deg;--rx:2deg"><img src="img/upstairs-window.webp" alt="First floor tables beside the arched window overlooking the road" width="700" height="933" loading="lazy" decoding="async"></figure>
+  <figure class="card" style="--ry:-6deg;--rx:4deg"><img src="img/upstairs-stairs.webp" alt="Wooden staircase, tables and the counter with shelves of jars" width="765" height="1020" loading="lazy" decoding="async"></figure>
+ </div>
+</section>
+
+<section class="sec" id="menu">
+ <div class="panel" role="region" aria-label="Menu">
+  <h2>Menu</h2>
+  <input class="search" id="q" type="search" placeholder="Search 200+ dishes" aria-label="Search the menu" autocomplete="off">
+  <div class="tabs" id="tabs" role="tablist" aria-label="Menu categories"></div>
+  <div class="list" id="list" aria-live="polite"></div>
+  <p class="src">Prices as listed on Zomato, December 2026. In-cafe prices may differ.</p>
+ </div>
+</section>
+
+<section class="sec" id="visit">
+ <div class="panel">
+  <h2>Find us at Pillar 81</h2>
+  <p class="addr">Pillar No. 81, opposite Mangala Gouri Shopping Mall, Sri Sai Nagar Colony, Uppal Depot, Peerzadiguda, Hyderabad 500098</p>
+  <dl>
+   <dt>Opens</dt><dd>12 noon daily</dd>
+   <dt>Closes</dt><dd>Late. Call to check tonight's hours.</dd>
+   <dt>Phone</dt><dd><a href="tel:+919110797432">+91 91107 97432</a></dd>
+  </dl>
+  <div class="btns">
+   <a class="btn p" href="https://www.google.com/maps/search/?api=1&amp;query=17.4062216,78.5923874" target="_blank" rel="noopener">Directions</a>
+   <a class="btn" href="https://www.instagram.com/cozycornercafe__/" target="_blank" rel="noopener">Instagram</a>
+  </div>
+  <p class="src">Satellite view from Google Maps. Drag to look around.</p>
+ </div>
+ <div class="sat">
+  <div class="sat-in">
+   <p class="sat-fb">Satellite view of Pillar 81, Peerzadiguda.<br><a href="https://www.google.com/maps/@17.4062216,78.5923874,180m/data=!3m1!1e3" target="_blank" rel="noopener">Open it in Google Maps</a></p>
+   <iframe title="Satellite view of Cozy Corner Café, Pillar 81, Peerzadiguda" data-src="https://maps.google.com/maps?q=17.4062216,78.5923874&amp;t=k&amp;z=19&amp;hl=en&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+   <span class="sat-pin">Cozy Corner Café</span>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <span>Cozy Corner Café · Pillar 81, Peerzadiguda, Hyderabad</span>
+ <span><a href="tel:+919110797432">+91 91107 97432</a> · <a href="https://www.instagram.com/cozycornercafe__/" target="_blank" rel="noopener">@cozycornercafe__</a></span>
+</footer>
+
+<script src="three.min.js"></script>
+<script>
+(()=>{
+const MENU=[
+ {id:'coffee',name:'Coffee',g:[
+  ['Hot coffee','Espresso|118;Double Shot Espresso|138;Americano|159;Irish Flavoured Black Coffee|199;Cappuccino|209;Cafe Latte|209;Irish Flavored Cappuccino|219;Vanilla Cappuccino|219;Cafe Mocha|219;Double Shot Cappuccino|229;Caramel Cappuccino|229;Vanilla Latte|229;Caramel Latte|229;Irish Flavored Latte|229'],
+  ['Cold coffee','Classic Cold Coffee|249;Brownie Blended Cold Coffee|289;Nutella Blended Cold Coffee|289;Choco Blend Coffee|289;Oreo Blended Cold Coffee|289;Peanut Butter Blended Cold Coffee|289;Banana Cold Coffee|289;Lotus Biscoff Blended Cold Coffee|299'],
+  ['Iced coffee and tea','Iced Americano|169;Iced Cappuccino|189;Iced Latte|199;Lemon Iced Tea|199;Peach Iced Tea|199;Iced Mocha|209;Cranberry Coffee|229;Biscoff Iced Latte|229;Blueberry Iced Tea|229'],
+  ['Hot drinks','Lemon Tea|149;Green Tea|149;Ginger Lemon Tea|179;Hot Chocolate|209;Brownie Hot Chocolate|249;Nutella Hot Chocolate|249']]},
+ {id:'shake',name:'Shakes',g:[
+  ['Thickshakes','Oreo Thickshake|239;Nutella Thickshake|239;Dark Fantasy Thickshake|239;Strawberry Shake|239;Snickers Shake|239;Mango Shake|239;Chocolate Shake|239;Brownie Shake|249;KitKat Thickshake|249;Peanut Butter Thickshake|249;Banana Almond Shake|259;Nutella Brownie Shake|289;Lotus Biscoff Shake|289;Peanut Banana Almond Thickshake|289'],
+  ['Mojitos (non-alcoholic)','Blue Lagoon Mojito|189;Orange Mojito|189;Lime Mojito|189;Watermelon Mojito|189;Strawberry Mojito|189;Green Apple Mojito|189;Mango Mojito|189;Blueberry Mojito|189;Fruit Punch Mojito|189;Kiwi Mojito|189']]},
+ {id:'pizza',name:'Pizza',g:[
+  ['10 inch pizzas','Classic Margarita Pizza|289;Farm Fresh Pizza|289;Mexican Pizza|289;Paneer Pizza|299;Chicken Pepperoni Pizza|319;Peri Peri Chicken Keema Pizza|329;Chicken Paprika Pizza|329;BBQ Chicken Pizza|349;Chicken Mexican Pizza|349;Mutton Keema Pizza|349;Cozy Special Paneer Keema Puff Pizza|389;Cozy Special Chicken Keema Puff Pizza|399;Cozy Special Mutton Keema Puff Pizza|419']]},
+ {id:'pasta',name:'Pasta',g:[
+  ['Veg','Penne Pasta in Arrabiata Sauce|299;Veg Penne Pasta Alfredo Sauce|299;Macaroni and Cheese Pasta|299;Veg Macaroni Pasta in Paprika Sauce|299;Penne Mushroom Alfredo Sauce|319;Spaghetti in Spinach Alfredo Sauce|319;Spaghetti Mushroom Aglio Olio|319;Penne in Pink Sauce Pasta|329;Veg Penne Pasta in Paprika Sauce|329;Paneer Bolognese|329;Veg Lasagna|329;Mushroom Lasagna|339;Spinach and Corn Lasagna|339'],
+  ['Chicken and mutton','Chicken Macaroni Pasta in Paprika Sauce|349;Penne in Chicken Alfredo Sauce|359;Chicken Macaroni and Cheese Pasta|359;Spaghetti in Spinach Chicken Alfredo Sauce|369;Penne Mushroom Alfredo Sauce Pasta Chicken|369;Chicken Spaghetti Mushroom Aglio Olio Pasta|369;Chicken Penne Pasta in Arrabiata Sauce|369;Penne in Pesto Sauce Chicken Pasta|369;Chicken Lasagna|379;Chicken Penne in Pink Sauce Pasta|379;Chicken Penne Pasta in Paprika Sauce|379;Spaghetti Mutton Bolognaise|379;Mutton Lasagna|409']]},
+ {id:'burger',name:'Burgers & sandwiches',g:[
+  ['Burgers','Aloo Tikki Burger|209;Mushroom Burger|219;Spicy Paneer Burger|239;Barbeque Chicken Burger|249;Spicy Chicken Burger|249;Cozy Special Chicken Southwest Burger|289;Mutton Keema Tikki Burger|289;Fish Fillet Burger|299'],
+  ['Sandwiches','Potato Cutlet Sandwich|249;Mushroom Sandwich|249;Onion and Capsicum Sandwich|249;Spicy Paneer Sandwich|259;Spinach and Corn Sandwich|259;Egg and Cheese Sandwich|259;Veg Club Sandwich|269;Barbeque Chicken Sandwich|279;Chicken Keema Sandwich|299;Olive and Chicken Sandwich|299;Egg, Sausage and Chicken Salami Sandwich|299;Non Veg Club Sandwich|309;Mutton Keema Sandwich|319']]},
+ {id:'bites',name:'Starters & bites',g:[
+  ['Veg bites','Plain French Fries|179;Potato Wedges|179;Peri Peri French Fries|199;Onion Rings|199;Cheesy French Fries|209;Jalapeno Cheese Balls|209;Paprika Cheese Balls|209;Cheesy Potato Wedges|209;Plain Garlic Bread|219;Corn Salt and Pepper|219;Veg Nachos Cheese Salsa|219;Zucchini Fry|229;Chilli Cheese Toast|229;Cheesy Garlic Bread|249;Paneer Fingers|249'],
+  ['Non-veg bites','Chicken Cheese Balls|249;Chicken Nachos Cheese Salsa|259;Chicken Popcorn|279;Chicken Southwest Fingers|289;Cheesy Chicken Sausage Garlic Bread|289;Peri Peri Chicken Wings|299;Barbeque Chicken Wings|299;Honey Chilli Wings|299;Chicken Loaded Fries|299;Chicken Keema Garlic Bread|299;Cozy Special Chicken Bombs|299;Fish Fingers|309;Jalapeno Sauteed Prawns|329;Cozy Special Mutton Bombs|329;Fish and Chips|339'],
+  ['Veg starters','Veg Manchurian|259;Veg Spring Roll|269;Paneer Manchurian|279;Mushroom Manchurian|279;Crispy Chilli Baby Corn|279;Chilli Paneer|289;Honey Chilli Potato|289;Paneer Majestic|289;Dragon Paneer|399'],
+  ['Non-veg starters','Chicken Manchurian|299;Kodi Chips|309;Chilli Chicken|309;Pepper Chicken|309;Chicken 65|309;Dragon Chicken|309;Garlic Chicken|309;Schezwan Chicken|309;Chilli Lemon Chicken|319;Ginger Chicken|319;Chicken Majestic|329;Chicken Spring Roll|329;Basil Chicken|329;Chili Prawns|339;Schezwan Prawns|339;Chili Fish|349;Fish Manchurian|349;Schezwan Fish|349']]},
+ {id:'wok',name:'Rice, noodles & mains',g:[
+  ['Fried rice','Veg Fried Rice|229;Egg Fried Rice|239;Veg Manchurian Fried Rice|249;Veg Garlic Fried Rice|249;Veg Schezwan Fried Rice|249;Mushroom Fried Rice|249;Chilli Garlic Fried Rice|249;Veg Singapuri Fried Rice|249;Chicken Fried Rice|259;Veg Mongolian Fried Rice|269;Paneer Fried Rice|269;Chicken Schezwan Fried Rice|279;Chicken Garlic Fried Rice|279;Chicken Chilli Garlic Fried Rice|289;Chicken Singapuri Fried Rice|289;Cozy Special Veg Fried Rice|289;Chicken Mongolian Fried Rice|299;Schezwan Prawns Fried Rice|329;Cozy Special Chicken Fried Rice|339;Non Veg Mixed Fried Rice|369;Chicken Boxer Rice|399;Mutton Boxer Rice|429'],
+  ['Noodles','Veg Hakka Noodles|239;Egg Noodles|249;Egg Schezwan Noodles|249;Veg Chilli Garlic Noodles|249;Mushroom Noodles|249;Veg Ban Garlic Noodles|249;Veg Schezwan Noodles|259;Veg Singapuri Noodles|259;Egg Chilli Garlic Noodles|269;Paneer Noodles|269;Veg Mongolian Noodles|269;Chicken Noodles|279;Chicken Chilli Garlic Noodles|289;Chicken Schezwan Noodles|289;Cozy Special Veg Noodles|289;Chicken Ban Garlic Noodles|299;Chicken Singapuri Noodles|299;Chicken Mongolian Noodles|299;Cozy Special Chicken Noodles|339'],
+  ['Main course','Cottage Cheese in Paprika Sauce|329;Baked Fish in Mushroom Sauce|349;Baked Fish in Paprika Sauce|349;Chicken in Paprika Sauce|379;Chicken in Barbeque Sauce|379']]},
+ {id:'bowl',name:'Soups, salads & healthy',g:[
+  ['Soups','Hot and Sour Soup|148;Veg Manchow Soup|149;Chicken Manchow Soup|149;Sweet Corn Soup|149;Lemon Coriander Soup|149;Chicken Hot N Sour Soup|199;Chicken Lemon Coriander Soup|199'],
+  ['Salads','Paneer Italian Salad|289;Garden Chicken Bowl|299;Grilled Chicken Salad|309;Chicken Broccoli and Corn Salad|309;Garden Prawns Bowl|329'],
+  ['Healthy combos','Boiled Egg Salad|230;Boiled Egg Salad with Extra Egg|259;Broccoli and Corn Salad|259;Grilled Chicken (150 g) with Omelette|269;Grilled Chicken (150 g) with 1 Boiled Egg|269;Grilled Chicken (150 g) with Broccoli|299;Grilled Chicken with Omelette and Veggie Salad|309;Grilled Chicken Salad with 1 Boiled Egg|379']]},
+ {id:'cake',name:'Desserts',g:[
+  ['Desserts','Eggless Oreo Mousse Cake|148;Bomboloni (1 piece)|189;Chocolate Cake|199;Baked Cheesecake|219;Eggless Strawberry Cheesecake|219;Choco Waffle|249;Eggless Lotus Biscoff Cheesecake|249;Tres Leches|249;Eggless Blueberry Cheesecake|249;Nutella Waffle|269']]}
+];
+MENU.forEach(c=>c.g=c.g.map(([t,s])=>[t,s.split(';').map(x=>x.split('|'))]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const row=([n,p])=>`<div class="row"><span>${esc(n)}</span><span class="pr">₹${esc(p)}</span></div>`;
+const tabsEl=document.getElementById('tabs'),listEl=document.getElementById('list'),qEl=document.getElementById('q');
+let cur=0;
+tabsEl.innerHTML=MENU.map((c,i)=>`<button class="tab" role="tab" id="t-${c.id}" data-i="${i}" aria-selected="false">${esc(c.name)}</button>`).join('');
+function renderList(){
+ const q=qEl.value.trim().toLowerCase();
+ if(q){
+  const out=MENU.map(c=>{const it=c.g.flatMap(g=>g[1]).filter(([n])=>n.toLowerCase().includes(q));return it.length?`<h3>${esc(c.name)}</h3>`+it.map(row).join(''):''}).join('');
+  listEl.innerHTML=out||`<div class="empty">Nothing matches “${esc(q)}”.</div>`;
+ }else listEl.innerHTML=MENU[cur].g.map(([t,it])=>`<h3>${esc(t)}</h3>`+it.map(row).join('')).join('');
+ [...tabsEl.children].forEach((b,i)=>{const on=i===cur&&!q;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.tabIndex=i===cur?0:-1});
+}
+const W={};
+function pick(i){cur=i;qEl.value='';renderList();listEl.scrollTop=0;const b=tabsEl.children[i];tabsEl.scrollTo({left:b.offsetLeft-tabsEl.clientWidth/2+b.offsetWidth/2,behavior:'smooth'});W.select&&W.select(i)}
+tabsEl.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)pick(+b.dataset.i)});
+tabsEl.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=(cur+(e.key==='ArrowRight'?1:MENU.length-1))%MENU.length;pick(n);tabsEl.children[n].focus()}});
+qEl.addEventListener('input',renderList);
+renderList();
+
+/* ---------- slides, nav, backgrounds ---------- */
+const secs=[...document.querySelectorAll('.sec')];
+const navLinks=[...document.querySelectorAll('.nav a.l, .dots a')];
+const layers=[...document.querySelectorAll('#bgs div')];
+const glEl=document.getElementById('gl'),labEl=document.getElementById('labels'),loadEl=document.getElementById('load');
+const GLV=[1,0,0,1,0];            // how visible the 3D canvas is on each slide
+let tops=[];const measure=()=>{tops=secs.map(s=>s.offsetTop)};measure();
+function secState(){
+ const y=scrollY;let i=0;while(i<tops.length-1&&y>=tops[i+1]-1)i++;
+ const f=i<tops.length-1?Math.min(1,Math.max(0,(y-tops[i])/(tops[i+1]-tops[i]))):0;
+ return{i,f};
+}
+const sm=x=>x*x*(3-2*x);
+function onScroll(){
+ const {i,f}=secState(),k=f>.5?i+1:i,j=Math.min(i+1,secs.length-1),e=sm(f);
+ navLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+secs[k].id));
+ secs.forEach((s,n)=>s.classList.toggle('in',n===k));
+ labEl.classList.toggle('on',false);
+ if(k>=3){const f=document.querySelector('.sat iframe');if(f&&!f.src)f.src=f.dataset.src}
+ layers.forEach((l,n)=>l.style.opacity=n===i?1-(i===j?0:e):n===j?e:0);
+ const fade=e<.5?0:(e-.5)*2;     // the 3D world fades late, so the walk through the door shows first
+ glEl.style.opacity=GLV[i]+(GLV[j]-GLV[i])*(GLV[j]>GLV[i]?sm(Math.min(1,e*2)):sm(fade));
+}
+addEventListener('scroll',onScroll,{passive:true});
+addEventListener('resize',()=>{measure();onScroll()});
+addEventListener('load',()=>{measure();onScroll()});
+onScroll();
+
+/* tilt the photo cards with the pointer */
+const cards=[...document.querySelectorAll('.card')];
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;cards.forEach((c,n)=>{c.style.setProperty('--ry',(-8+x*14+(n%2)*2).toFixed(2)+'deg');c.style.setProperty('--rx',(3-y*10).toFixed(2)+'deg')})},{passive:true});
+
+const done=()=>loadEl.classList.add('done');
+if(!window.THREE){done();return}
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:glEl,antialias:true,alpha:true,powerPreference:'high-performance'})}catch(e){done();return}
+if(!renderer.getContext()){done();return}
+
+/* ---------- three setup ---------- */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setClearColor(0x000000,0);
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene();
+scene.fog=new THREE.Fog('#1d120e',70,215);
+const cam=new THREE.PerspectiveCamera(42,1,.1,900);
+const hemi=new THREE.HemisphereLight('#ffe2c2','#3a2418',.55);scene.add(hemi);
+const sun=new THREE.DirectionalLight('#ffd2a0',.9);sun.position.set(30,55,25);scene.add(sun);
+const rim=new THREE.DirectionalLight('#9fd8ff',.3);rim.position.set(-40,20,-30);scene.add(rim);
+
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75},o));
+const E=(c,i=1.4)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:i,roughness:.4});
+const add=(p,g,m,x=0,y=0,z=0)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o};
+const B=(w,h,d)=>new THREE.BoxGeometry(w,h,d),C=(a,b,h,s=24)=>new THREE.CylinderGeometry(a,b,h,s),S=(r,s=20)=>new THREE.SphereGeometry(r,s,s*.75|0);
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const V=(...a)=>new THREE.Vector3(...a);
+const anim=[];
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
+
+/* ---------- station 1: the real storefront, modelled from the photo ---------- */
+const shop=new THREE.Group();scene.add(shop);
+const white=M('#f3efe9',{roughness:.6}),wood=M('#7a4524',{roughness:.55}),granite=M('#121212',{roughness:.12,metalness:.35});
+const warm=new THREE.MeshStandardMaterial({color:'#7a3f16',emissive:'#e0863a',emissiveIntensity:.85,roughness:.2,side:THREE.DoubleSide});
+// street and steps
+add(shop,B(40,.2,14),M('#1a1716',{roughness:.25,metalness:.2}),0,-.1,4);
+for(let s=0;s<3;s++)add(shop,B(9.2,.32,1.1-s*.0),granite,0,.16+s*.32,2.6-s*.75);
+// neighbours
+add(shop,B(7,13,7),M('#241914'),-8.2,6.5,-3.4);
+add(shop,B(7,11,7),M('#1c1715'),8.4,5.5,-3.6);
+add(shop,B(1.2,10.5,6.4),M('#8a7766'),4.6,5.25,-3.2);
+// main block
+add(shop,B(9,10,6),white,0,5.96,-3);
+// ground floor: dark interior box with warm light behind openings
+const inner=add(shop,B(8.4,3.3,.2),M('#2a1a12'),0,2.6,-.12);
+// shape helpers: arched opening as a shape
+function arch(w,h){const s=new THREE.Shape(),r=w/2;s.moveTo(-r,0);s.lineTo(-r,h-r);s.absarc(0,h-r,r,Math.PI,0,true);s.lineTo(r,0);s.lineTo(-r,0);return s}
+function archFrame(w,h,t,depth,mat){const o=arch(w+t*2,h+t);const i=arch(w,h);o.holes.push(i);const g=new THREE.ExtrudeGeometry(o,{depth,bevelEnabled:false,curveSegments:24});const m=new THREE.Mesh(g,mat);return m}
+// door (left) and window (right)
+const doorX=-2.6,winX=1.3;
+const doorGlass=new THREE.Mesh(new THREE.ShapeGeometry(arch(1.9,3.1),24),warm);doorGlass.position.set(doorX,.96,.05);shop.add(doorGlass);
+const df=archFrame(1.9,3.1,.16,.18,wood);df.position.set(doorX,.96,0);shop.add(df);
+add(shop,B(.1,3.1,.06),wood,doorX,2.5,.12);
+const winGlass=new THREE.Mesh(new THREE.ShapeGeometry(arch(3.2,2.6),24),warm);winGlass.position.set(winX,1.35,.05);shop.add(winGlass);
+const wf=archFrame(3.2,2.6,.16,.18,wood);wf.position.set(winX,1.35,0);shop.add(wf);
+for(const dx of [-.8,0,.8])add(shop,B(.08,2.6,.06),wood,winX+dx,2.5,.12);
+add(shop,B(3.2,.08,.06),wood,winX,2.55,.12);
+// silhouettes inside: tables and a person-sized shape for depth
+for(const [x,y] of [[winX-.7,1.6],[winX+.6,1.7],[doorX,1.8]])add(shop,C(.32,.32,.06,16),M('#3a2316'),x,y,.08);
+// flower arch around the door
+const flowers=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.075,1),new THREE.MeshStandardMaterial({roughness:.6}),520);
+{const o=new THREE.Object3D(),col=new THREE.Color(),r=1.15,base=.96,ch=3.1-.95;let n=0;
+ const pal=['#ffffff','#fffaf2','#ffffff','#f3d7df','#ff9fb7','#ffffff','#4d7f34','#ffffff','#e04f74','#5c8f3a'];
+ const put=(x,y)=>{if(n>=520)return;o.position.set(x+(rnd()-.5)*.3,y+(rnd()-.5)*.3,.2+rnd()*.2);o.scale.setScalar(.7+rnd()*.9);o.updateMatrix();flowers.setMatrixAt(n,o.matrix);flowers.setColorAt(n,col.set(pal[n%pal.length]));n++};
+ for(let k=0;k<200;k++){const a=Math.PI*rnd();put(doorX+Math.cos(a)*r,base+ch+Math.sin(a)*r)}
+ for(let k=0;k<220;k++){const side=k%2?1:-1;put(doorX+side*r,base+rnd()*ch)}
+ for(let k=0;k<100;k++){const side=k%2?1:-1;put(doorX+side*(r+.15),base+.3+rnd()*1)}
+ flowers.count=n;}
+shop.add(flowers);
+// white pots with plants
+function pot(x,z,s=1,leaf='#3d7a3a'){add(shop,C(.32*s,.24*s,.55*s,20),M('#f7f4ef',{roughness:.3}),x,.96+.27*s,z);
+ for(let k=0;k<7;k++){const l=add(shop,new THREE.ConeGeometry(.16*s,.75*s,5),M(leaf,{flatShading:true}),x+(rnd()-.5)*.35*s,.96+.75*s+rnd()*.3*s,z+(rnd()-.5)*.35*s);l.rotation.set((rnd()-.5)*1.2,rnd()*3,(rnd()-.5)*1.2)}}
+pot(-.6,.55,1.1);pot(-.05,.5,.9,'#5a8f3c');pot(2.4,.55,1.2);pot(3.4,.6,1);pot(-4,.6,.9);
+// ledge between floors with downlights
+add(shop,B(9.4,.45,1),white,0,3.95,.2);
+for(const x of [-3.4,-1.2,1,3.2]){add(shop,C(.12,.12,.04,12),E('#fff0d6',2.5),x,3.71,.4);
+ const sp=new THREE.SpotLight('#ffd9a8',.9,6,.7,.6,1.5);sp.position.set(x,3.7,.4);sp.target.position.set(x,0,.8);shop.add(sp,sp.target)}
+// upper window: rounded frame with wooden grid, lantern glow inside
+const ux=-1.2,uy=5.05,uw=5.6,uh=3.6;
+function rrect(w,h,r){const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(w/2,0);s.lineTo(w/2,h-r);s.quadraticCurveTo(w/2,h,w/2-r,h);s.lineTo(-w/2+r,h);s.quadraticCurveTo(-w/2,h,-w/2,h-r);s.lineTo(-w/2,0);return s}
+const ug=new THREE.Mesh(new THREE.ShapeGeometry(rrect(uw,uh,.9),16),M('#24170f',{roughness:.15,metalness:.4,emissive:'#5a2a0c',emissiveIntensity:.7,side:THREE.DoubleSide}));ug.position.set(ux,uy,.05);shop.add(ug);
+{const o=rrect(uw+.3,uh+.15,1),i=rrect(uw,uh,.9);i.holes=[];o.holes.push(i);const m=new THREE.Mesh(new THREE.ExtrudeGeometry(o,{depth:.2,bevelEnabled:false}),wood);m.position.set(ux,uy-.08,0);shop.add(m)}
+for(const dx of [-1.4,0,1.4])add(shop,B(.1,uh,.08),wood,ux+dx,uy+uh/2,.12);
+add(shop,B(uw,.1,.08),wood,ux,uy+uh*.42,.12);
+const lamps=[];
+for(const [x,y] of [[-2.6,7.6],[-1.6,6.9],[.3,7.3],[.9,6.5]]){const l=add(shop,new THREE.SphereGeometry(.2,14,10),E('#ffb35c',2.4),ux+x+1.2,y,.09);lamps.push(l)}
+anim.push(t=>lamps.forEach((l,i)=>l.material.emissiveIntensity=2.2+Math.sin(t*1.3+i*2)*.25));
+// hanging greenery planter under the window, left
+add(shop,B(3,.5,.5),M('#2f5a2a'),-2.9,4.9,.3);
+const vines=new THREE.InstancedMesh(new THREE.ConeGeometry(.09,.5,4),M('#4f8f3a',{flatShading:true}),220);
+{const o=new THREE.Object3D(),col=new THREE.Color();for(let k=0;k<220;k++){const x=-4.35+rnd()*2.9,len=rnd();o.position.set(x,4.95-len*1.3,.45+rnd()*.25);o.rotation.set(Math.PI+(rnd()-.5)*.6,rnd()*3,(rnd()-.5)*.6);o.scale.setScalar(.8+rnd()*.8);o.updateMatrix();vines.setMatrixAt(k,o.matrix);vines.setColorAt(k,col.set(k%3?'#4f8f3a':'#6fae4a'))}}
+shop.add(vines);
+// backlit sign: COZY CORNER / CAFE
+function signTex(){return canvasTex(1024,320,(g,w,h)=>{g.clearRect(0,0,w,h);g.textAlign='right';g.textBaseline='middle';
+ for(const pass of [0,1]){g.shadowColor=pass?'rgba(0,0,0,0)':'rgba(255,190,110,1)';g.shadowBlur=pass?0:34;g.fillStyle=pass?'#141010':'rgba(255,200,130,.9)';
+  g.font='800 132px "Baloo 2", sans-serif';g.fillText('COZY CORNER',w-20,110);g.font='800 84px "Baloo 2", sans-serif';g.fillText('CAFÈ',w-150,240)}})}
+const signMat=new THREE.MeshBasicMaterial({map:signTex(),transparent:true,depthWrite:false});
+add(shop,new THREE.PlaneGeometry(4.6,1.44),signMat,2.1,4.75,.14);
+document.fonts&&document.fonts.ready.then(()=>{signMat.map=signTex();signMat.needsUpdate=true});
+// cup logo box top right
+const logoTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#1b1411';g.fillRect(0,0,w,h);g.strokeStyle='#fff6e6';g.lineWidth=14;g.shadowColor='#ffcf8f';g.shadowBlur=24;
+ g.beginPath();g.moveTo(62,110);g.lineTo(170,110);g.lineTo(170,150);g.arc(116,150,54,0,Math.PI);g.closePath();g.stroke();g.beginPath();g.arc(180,140,18,-Math.PI/2,Math.PI/2);g.stroke();
+ for(const x of [96,124])for(const pass of [0]){g.beginPath();g.moveTo(x,90);g.bezierCurveTo(x-14,70,x+14,58,x,38);g.stroke()}});
+add(shop,B(1.5,1.5,.25),[M('#1b1411'),M('#1b1411'),M('#1b1411'),M('#1b1411'),new THREE.MeshBasicMaterial({map:logoTex}),M('#1b1411')],3.25,9.6,.1);
+// warm spill from the shop onto the street
+const sl1=new THREE.PointLight('#ffb35c',2.2,16,2);sl1.position.set(-1,2.2,2.2);shop.add(sl1);
+const sl2=new THREE.PointLight('#ffb35c',1.2,12,2);sl2.position.set(0,6.5,2);shop.add(sl2);
+// a few drifting warm motes
+const mg=new THREE.BufferGeometry(),mp=new Float32Array(160*3);for(let i=0;i<160;i++){mp[i*3]=(rnd()-.5)*26;mp[i*3+1]=rnd()*13;mp[i*3+2]=rnd()*12-2}
+mg.setAttribute('position',new THREE.BufferAttribute(mp,3));const motes=new THREE.Points(mg,new THREE.PointsMaterial({color:'#ffcf99',size:.06,transparent:true,opacity:.7,depthWrite:false}));shop.add(motes);
+anim.push(t=>{motes.position.y=Math.sin(t*.3)*.3;motes.rotation.y=Math.sin(t*.1)*.05});
+
+/* ---------- station 2: menu turntable ---------- */
+function cup(col='#f7efe6'){
+ const g=new THREE.Group();
+ const prof=[[0,0],[.42,0],[.46,.04],[.62,.8],[.66,.9],[.6,.9],[.56,.82],[.4,.08],[0,.08]].map(p=>new THREE.Vector2(p[0],p[1]));
+ add(g,new THREE.LatheGeometry(prof,40),M(col,{roughness:.35,side:THREE.DoubleSide}));
+ const c=add(g,C(.58,.58,.02,40),M('#6b3a1f',{roughness:.3}),0,.8,0);
+ add(c,new THREE.TorusGeometry(.18,.05,10,30),M('#f1d9b8',{roughness:.4}),0,.02,0).rotation.x=Math.PI/2;
+ const h=add(g,new THREE.TorusGeometry(.2,.055,12,30,Math.PI*1.2),M(col,{roughness:.35}),.62,.5,0);h.rotation.z=-Math.PI*.6;
+ add(g,C(.95,.75,.08,40),M(col,{roughness:.35}),0,-.03,0);
+ return g;
+}
+function steam(parent,n,x,y,z,s=1){
+ for(let i=0;i<n;i++){const m=new THREE.MeshBasicMaterial({color:'#fff4e6',transparent:true,opacity:.2,depthWrite:false});
+  const p=add(parent,S(.16*s,10),m,x,y,z);const off=i/n;
+  anim.push(t=>{const k=(t*.25+off)%1;p.position.set(x+Math.sin(k*9+i)*.18*s,y+k*1.8*s,z+Math.cos(k*7+i)*.1*s);p.scale.setScalar(.6+k*1.6);m.opacity=.22*Math.sin(k*Math.PI)})}
+}
+const mt=new THREE.Group();mt.position.set(140,0,0);scene.add(mt);
+add(mt,C(10.5,11,.6,64),M('#3a261d'),0,-.3,0);
+add(mt,new THREE.TorusGeometry(10.6,.08,8,120),E('#5fe0c0',1),0,.02,0).rotation.x=Math.PI/2;
+const ring=new THREE.Group();mt.add(ring);
+const R=7.2,items=[];
+const mk={
+ coffee(){const g=cup();g.scale.setScalar(1.6);const w=new THREE.Group();w.add(g);steam(w,6,0,1.6,0,1.2);return w},
+ shake(){const g=new THREE.Group();const pr=[[0,0],[.45,0],[.5,.1],[.72,2.4],[.66,2.4],[.44,.12],[0,.12]].map(p=>new THREE.Vector2(p[0],p[1]));
+  add(g,new THREE.LatheGeometry(pr,32),M('#ffffff',{transparent:true,opacity:.35,roughness:.1,side:THREE.DoubleSide}));
+  add(g,C(.62,.44,2.1,32),M('#f2a3b8'),0,1.15,0);
+  for(let i=0;i<4;i++)add(g,S(.42-i*.08),M('#fff8ef'),Math.sin(i)*.1,2.45+i*.22,0);
+  add(g,S(.16),M('#d12b3a',{roughness:.3}),0,3.35,0);
+  const st=add(g,C(.07,.07,2.4,10),M('#5fe0c0'),.3,2.6,0);st.rotation.z=-.3;return g},
+ pizza(){const g=new THREE.Group();g.scale.setScalar(.8);add(g,C(1.8,1.8,.18,48),M('#d89a52'),0,.1,0);add(g,C(1.62,1.62,.06,48),M('#c23b22'),0,.21,0);add(g,C(1.52,1.52,.06,48),M('#f6d06b',{roughness:.5}),0,.25,0);
+  for(let i=0;i<9;i++){const a=i*2.4,r=.4+(i%3)*.4;add(g,C(.22,.22,.05,18),M('#a8281e'),Math.cos(a)*r,.3,Math.sin(a)*r)}
+  for(let i=0;i<7;i++){const a=i*1.7+.5,r=.5+(i%2)*.6;add(g,S(.08,8),M('#3f8f5a'),Math.cos(a)*r,.3,Math.sin(a)*r)}
+  g.rotation.x=.5;g.position.y=1;const w=new THREE.Group();w.add(g);return w},
+ pasta(){const g=new THREE.Group();add(g,C(1.7,1.2,.2,40),M('#f4eee6',{roughness:.3}),0,.1,0);
+  for(let i=0;i<26;i++){const t=add(g,new THREE.TorusGeometry(.32+rnd()*.25,.06,8,24),M('#f0c24f',{roughness:.5}),(rnd()-.5)*1.4,.35+rnd()*.55,(rnd()-.5)*1.4);t.rotation.set(rnd()*3,rnd()*3,rnd()*3)}
+  for(let i=0;i<5;i++)add(g,S(.12,8),M('#c23b22'),(rnd()-.5)*1.2,.85,(rnd()-.5)*1.2);
+  add(g,B(.35,.04,.2),M('#3f8f5a'),0,1.05,0).rotation.y=.6;return g},
+ burger(){const g=new THREE.Group();add(g,C(1.05,1,.45,32),M('#d9914a'),0,.22,0);add(g,C(1.12,1.12,.35,32),M('#5a2e17',{roughness:.9}),0,.62,0);
+  add(g,B(2.1,.06,2.1),M('#f7c234'),0,.83,0).rotation.y=.785;add(g,new THREE.TorusGeometry(1,.14,8,32),M('#59b653'),0,.92,0).rotation.x=Math.PI/2;
+  add(g,C(.95,.95,.14,24),M('#e0463a'),0,1.02,0);
+  const top=add(g,new THREE.SphereGeometry(1.1,32,16,0,Math.PI*2,0,Math.PI/2),M('#e09a52'),0,1.08,0);top.scale.y=.75;
+  for(let i=0;i<14;i++){const a=rnd()*6.28,p=rnd()*1.1+.2;const s=add(g,S(.05,6),M('#fff3d6'),Math.sin(p)*Math.cos(a)*1.1,1.08+Math.cos(p)*.82,Math.sin(p)*Math.sin(a)*1.1);s.scale.set(1,.5,1.8)}
+  return g},
+ bites(){const g=new THREE.Group();const box=add(g,C(.95,.7,1.5,4,1,true),M('#d12b3a',{side:THREE.DoubleSide}),0,.75,0);box.rotation.y=Math.PI/4;
+  add(g,B(.95,.02,.95),M('#d12b3a'),0,.01,0);
+  for(let i=0;i<22;i++){const f=add(g,B(.13,1.4+rnd()*.6,.13),M('#f2c14e'),(rnd()-.5)*.9,1.4+rnd()*.3,(rnd()-.5)*.9);f.rotation.set((rnd()-.5)*.5,0,(rnd()-.5)*.5)}
+  return g},
+ wok(){const g=new THREE.Group();add(g,C(1.05,.75,1.6,4),M('#f4eee6'),0,.8,0).rotation.y=Math.PI/4;
+  for(let i=0;i<14;i++){const t=add(g,new THREE.TorusGeometry(.25,.05,6,16),M('#e8b04a'),(rnd()-.5)*.8,1.65+rnd()*.25,(rnd()-.5)*.8);t.rotation.set(rnd()*3,rnd()*3,0)}
+  add(g,B(.25,.02,.25),M('#d12b3a'),0,.9,.76);
+  for(const d of [-.12,.12]){const s=add(g,C(.04,.06,2.6,8),M('#c99b62'),d+.4,2,0);s.rotation.z=-.35}
+  return g},
+ bowl(){const g=new THREE.Group();const pr=[[0,0],[.6,0],[.75,.08],[1.3,.85],[1.25,.9],[.7,.16],[0,.16]].map(p=>new THREE.Vector2(p[0],p[1]));
+  add(g,new THREE.LatheGeometry(pr,40),M('#5fe0c0',{roughness:.35,side:THREE.DoubleSide}));
+  add(g,C(1.17,1.17,.04,40),M('#e8a23a',{roughness:.3}),0,.72,0);
+  for(let i=0;i<9;i++)add(g,B(.15,.05,.15),M(i%2?'#59b653':'#f6d06b'),(rnd()-.5)*1.3,.76,(rnd()-.5)*1.3);
+  const w=new THREE.Group();w.add(g);g.scale.setScalar(1.2);steam(w,5,0,1,0,1);return w},
+ cake(){const g=new THREE.Group();const th=Math.PI/3.2;
+  for(const [y,h,c] of [[.25,.5,'#5a2e17'],[.56,.12,'#f7eadb'],[.87,.5,'#5a2e17'],[1.18,.12,'#f7eadb']])add(g,new THREE.CylinderGeometry(1.5,1.5,h,24,1,false,0,th),M(c),0,y,0);
+  add(g,new THREE.CylinderGeometry(1.5,1.5,.12,24,1,false,0,th),M('#3a1c0e',{roughness:.3}),0,1.3,0);
+  add(g,S(.2),M('#d12b3a',{roughness:.3}),.55,1.5,.55);
+  add(g,C(1.8,1.8,.08,40),M('#f4eee6',{roughness:.3}),.5,0,.5);
+  g.position.set(-.5,0,-.5);const w=new THREE.Group();w.add(g);return w}
+};
+MENU.forEach((c,i)=>{
+ const a=i/MENU.length*Math.PI*2,piv=new THREE.Group();piv.position.set(Math.sin(a)*R,.3,Math.cos(a)*R);ring.add(piv);
+ piv.add(mk[c.id]());
+ add(piv,C(1.9,2.1,.25,40),M('#2a1a12'),0,-.12,0);
+ piv.traverse(m=>{if(m.isMesh)m.userData.idx=i});
+ items.push({piv,a});
+});
+const ml=new THREE.PointLight('#ffd2a0',1.5,30,2);ml.position.set(0,7,12);mt.add(ml);
+let ringRot=0,ringTarget=0,selIdx=0;
+W.select=i=>{selIdx=i;const tgt=-items[i].a;let d=tgt-ringTarget;d=Math.atan2(Math.sin(d),Math.cos(d));ringTarget+=d};
+anim.push((t,dt)=>{ringRot+=(ringTarget-ringRot)*(RM?1:1-Math.exp(-dt*5));ring.rotation.y=ringRot;
+ items.forEach((it,i)=>{const on=i===selIdx,s=on?1.35:.8;it.piv.scale.lerp(V(s,s,s),RM?1:1-Math.exp(-dt*6));it.piv.position.y=.3+(on?Math.sin(t*1.4)*.25+.4:0);it.piv.children[0].rotation.y=on&&!RM?t*.6:0})});
+
+/* ---------- station 3: aerial street (illustrative) ---------- */
+const air=new THREE.Group();air.position.set(0,0,-300);scene.add(air);
+const HZ=-12;
+add(air,B(240,1,200),M('#6f6248'),0,-.5,0);
+add(air,B(240,.06,18),M('#3a3430'),0,.03,HZ);
+add(air,B(240,.08,1.2),M('#5c544c'),0,.06,HZ);
+const o3=new THREE.Object3D(),col=new THREE.Color();
+const dash=new THREE.InstancedMesh(B(2.2,.02,.18),M('#f2e4cc',{roughness:.6}),2*55);let di=0;
+for(const lz of [HZ-4.5,HZ+4.5])for(let x=-118;x<118;x+=4.4){o3.position.set(x,.08,lz);o3.updateMatrix();dash.setMatrixAt(di++,o3.matrix)}
+dash.count=di;air.add(dash);
+const sideX=[-80,-42,-10,28,64,100];
+sideX.forEach(x=>add(air,B(6,.05,180),M('#4a423b'),x,.025,0));
+const pilM=M('#bdb4a8');
+const pil=new THREE.InstancedMesh(C(.55,.6,8,12),pilM,40),cap=new THREE.InstancedMesh(B(1.2,1,4.5),pilM,40);let pi=0;
+for(let x=-112;x<=112;x+=7){o3.position.set(x,4,HZ);o3.updateMatrix();pil.setMatrixAt(pi,o3.matrix);o3.position.y=8.4;o3.updateMatrix();cap.setMatrixAt(pi,o3.matrix);pi++}
+pil.count=cap.count=pi;air.add(pil,cap);
+add(air,C(.65,.7,8.1,16),E('#5fe0c0',.6),0,4,HZ);
+const pastel=['#e2c99a','#e8b3a0','#b9d2a8','#ece2d2','#dcc07a','#a9cad3','#e6a77c','#cdb8d8'];
+const bld=new THREE.InstancedMesh(B(1,1,1),new THREE.MeshStandardMaterial({roughness:.85}),700),tk=new THREE.InstancedMesh(C(.6,.6,1,10),M('#1d1d1d'),700);let bi=0,ti=0;
+const free=(x,z,w,d)=>{if(Math.abs(z-HZ)<9.5+d/2)return false;if(sideX.some(s=>Math.abs(x-s)<3+w/2))return false;if(Math.abs(x)<6&&z>-4&&z<6)return false;if(Math.abs(x-2)<12&&z<HZ-8&&z>HZ-24)return false;return true};
+for(let x=-114;x<114;x+=5.2)for(let z=-95;z<95;z+=5.2){
+ if(rnd()<.38)continue;
+ const w=3+rnd()*1.6,d=3+rnd()*1.6,near=Math.abs(z-HZ)<22,h=(near?4:2.5)+rnd()*(near?6:4.5);
+ const xx=x+(rnd()-.5)*1.2,zz=z+(rnd()-.5)*1.2;
+ if(!free(xx,zz,w,d))continue;
+ o3.position.set(xx,h/2,zz);o3.scale.set(w,h,d);o3.updateMatrix();bld.setMatrixAt(bi,o3.matrix);bld.setColorAt(bi,col.set(pastel[bi%pastel.length]));bi++;
+ if(rnd()<.55){o3.position.set(xx+(rnd()-.5)*w*.5,h+.5,zz+(rnd()-.5)*d*.5);o3.scale.set(1,1,1);o3.updateMatrix();tk.setMatrixAt(ti++,o3.matrix)}
+}
+bld.count=bi;tk.count=ti;air.add(bld,tk);
+const tr=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.3,0),M('#4f8a4a',{flatShading:true}),220);let tri=0;
+for(let i=0;i<600&&tri<220;i++){const x=(rnd()-.5)*228,z=(rnd()-.5)*185;if(!free(x,z,2,2))continue;o3.position.set(x,1.6,z);o3.scale.setScalar(.7+rnd()*.7);o3.rotation.set(rnd(),rnd(),0);o3.updateMatrix();tr.setMatrixAt(tri++,o3.matrix)}
+tr.count=tri;air.add(tr);o3.rotation.set(0,0,0);
+add(air,B(20,9,11),M('#d8d2c8'),2,4.5,HZ-16);
+add(air,B(20.4,1.2,.4),E('#e0904f',.8),2,7.8,HZ-10.4);
+add(air,B(5,4,5),M('#f3efe9'),0,2,0);
+add(air,B(5.4,.4,5.4),E('#5fe0c0',.9),0,4.2,0);
+const pin=new THREE.Group();air.add(pin);
+add(pin,C(.18,.18,7,10),M('#f7eadb'),0,8,0);
+add(pin,S(1.5,24),E('#5fe0c0',1.4),0,12.2,0);
+const pc=cup('#f7eadb');pc.scale.setScalar(1.2);pc.position.set(0,11.7,1.35);pin.add(pc);
+const pulse=add(air,new THREE.RingGeometry(2,2.6,48),new THREE.MeshBasicMaterial({color:'#5fe0c0',transparent:true,side:THREE.DoubleSide,depthWrite:false}),0,.15,0);pulse.rotation.x=-Math.PI/2;
+anim.push(t=>{pin.position.y=Math.sin(t*1.6)*.5;pin.rotation.y=t*.6;const k=(t*.5)%1;pulse.scale.setScalar(1+k*5);pulse.material.opacity=1-k});
+const al=new THREE.PointLight('#5fe0c0',2,40,2);al.position.set(0,10,4);air.add(al);
+const cars=new THREE.InstancedMesh(B(2.2,1,1.1),new THREE.MeshStandardMaterial({roughness:.4}),60);
+const cd=[...Array(60)].map((_,i)=>{const dir=i%2?1:-1;return{dir,z:HZ+dir*(2+(i%4<2?0:3.6)),x:(rnd()-.5)*236,v:8+rnd()*8,c:['#e0463a','#f7eadb','#5fe0c0','#2b2b2b','#f2c14e','#3d6fd1'][i%6]}});
+cd.forEach((c,i)=>cars.setColorAt(i,col.set(c.c)));air.add(cars);
+anim.push((t,dt)=>{cd.forEach((c,i)=>{c.x+=c.dir*c.v*dt;if(c.x>118)c.x=-118;if(c.x<-118)c.x=118;o3.position.set(c.x,.55,c.z);o3.scale.set(1,1,1);o3.updateMatrix();cars.setMatrixAt(i,o3.matrix)});cars.instanceMatrix.needsUpdate=true});
+const LABELS=[['Cozy Corner Café',V(0,15.5,0),'big'],['Pillar 81',V(-1,1,HZ+3),''],['Mangala Gouri Shopping Mall',V(2,10,HZ-16),''],['← Uppal',V(-92,1,HZ),'road'],['Narapally, Warangal →',V(92,1,HZ),'road'],['Sri Sai Nagar Colony',V(-26,6,26),'road'],['Warangal Highway',V(-46,1,HZ+6),'road']];
+const labs=LABELS.map(([t,p,c])=>{const d=document.createElement('div');d.className='lb '+c;d.textContent=t;labEl.appendChild(d);return{d,p:p.add(air.position)}});
+
+/* ---------- camera path: storefront -> through the door -> (photos) -> menu -> aerial ---------- */
+let mx=0,my=0,narrow=false;
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+function keys(t){
+ const n=narrow,orb=RM?0:t*.04,sway=RM?0:Math.sin(t*.25)*.8;
+ return[
+  {p:V((n?2.5:8)+sway,n?4:3.8,n?31:22),l:V(n?-.2:-5.4,n?1.6:4.9,0)},
+  {p:V(-2.6,2.1,.9),l:V(-2.6,2.1,-6)},
+  {p:V(140,26,70),l:V(140,2,0)},
+  {p:V(140,n?6:4.6,n?30:19),l:V(n?140:144.5,n?-4.5:2.4,n?7:5)},
+  {p:V(Math.sin(orb)*62+(n?0:-10),n?95:62,-300+Math.cos(orb)*62),l:V(n?0:-15,0,-300+(n?12:4))}
+ ];
+}
+const camP=V(),camL=V();
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();
+glEl.addEventListener('click',e=>{
+ const s=secState();if(s.i!==3||s.f>.3)return;
+ ptr.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ptr,cam);
+ const h=ray.intersectObject(ring,true)[0];if(h&&h.object.userData.idx!=null)pick(h.object.userData.idx);
+});
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;narrow=w<700||h>w*1.1;cam.fov=narrow?(w<700?55:50):42;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+const clock=new THREE.Clock();let first=true,visible=true;
+document.addEventListener('visibilitychange',()=>{visible=!document.hidden;if(visible){clock.getDelta();requestAnimationFrame(frame)}});
+function frame(){
+ if(!visible)return;
+ const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+ const {i,f}=secState(),j=Math.min(i+1,4),e=sm(f);
+ shop.visible=i<=1;mt.visible=i>=2&&i<=4;air.visible=false;
+ hemi.intensity=i===0?.35+e*.2:.55;sun.intensity=i===0?.45:.9;
+ anim.forEach(fn=>fn(t,dt));
+ const K=keys(t);
+ const tp=K[i].p.clone().lerp(K[j].p,e),tl=K[i].l.clone().lerp(K[j].l,e);
+ if(i===3&&j===4)tp.y+=Math.sin(e*Math.PI)*40;
+ tp.x+=mx*(i>=4?6:1.2);tp.y-=my*(i>=4?4:.8);
+ const jump=camP.distanceTo(tp)>60;          // hidden jumps (canvas faded out) snap instead of sweeping
+ const k=first||RM||jump&&glEl.style.opacity<.05?1:1-Math.exp(-dt*4);first=false;
+ camP.lerp(tp,k);camL.lerp(tl,k);cam.position.copy(camP);cam.lookAt(camL);
+ if(labEl.classList.contains('on')){const w=innerWidth,h=innerHeight;labs.forEach(L=>{const v=L.p.clone().project(cam);const vis=v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;L.d.style.display=vis?'':'none';if(vis)L.d.style.transform=`translate(${((v.x+1)/2*w).toFixed(1)}px,${((1-v.y)/2*h).toFixed(1)}px) translate(-50%,-100%)`})}
+ if(+glEl.style.opacity>0.01||first)renderer.render(scene,cam);
+ requestAnimationFrame(frame);
+}
+frame();
+setTimeout(done,300);
+})();
+</script>
+</body>
+</html>
